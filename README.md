@@ -25,6 +25,7 @@
 | `index.html`、`app.js` | 網頁與判斷邏輯 |
 | `content.js` | 學群介紹、易混淆科系比較、重要日期 |
 | `stage2.js` | 各學群備審與面試內容、二階筆試說明與考古題連結 |
+| `ck-badge.svg`、`icon.svg` | CK師圓牌（連回總入口） |
 | `departments.json` | 各校系規則與歷年門檻 |
 | `reference.json` | 學校、學類介紹、五標、級分累計 |
 

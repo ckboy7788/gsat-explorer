@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const S=['國','英','數A','數B','社','自'],FULL={國:'國文',英:'英文',數A:'數A',數B:'數B',社:'社會',自:'自然'};
 const YEARS=[115,114,113,112],ORD='底後均前頂';
 const T=[['較穩','t0'],['有機會','t1'],['挑戰','t2'],['差距較大','t3'],['檢定未過','t4'],['需另外判讀','t5']];
-let D=[],R,byCode={},st={sc:{國:12,英:11,數A:9,數B:0,社:12,自:9,ear:''},demo:true,base:115,tier:-1,g:'',m:'',reg:'',pub:'',q:'',spec:true,sort:'hard',n:30,open:[],group:'資訊',mq:'',full:[],list:[]};
+let D=[],R,byCode={},st={sc:{國:12,英:11,數A:9,數B:0,社:12,自:9,ear:''},demo:true,base:115,tier:-1,g:'',m:'',reg:'',pub:'',q:'',spec:true,sort:'hard',n:30,open:[],group:'資訊',mq:'',full:[],list:[],pq:'',ps:'',po:'w',pm:false,pn:30,onlyg:false,dq:null};
 const parts=k=>k.match(/數A|數B|國|英|社|自/g),sum=k=>parts(k).reduce((a,x)=>a+st.sc[x],0),names=k=>parts(k).map(x=>FULL[x]).join('＋');
 const hx=t=>`style="--c:var(--${T[t][1]})"`;
 
@@ -48,7 +48,7 @@ function detail(d){
 <div class="full intro"><h4>這個系在學什麼：${E(m[0])}</h4><p>${E(m[2])}</p><p class="note">${E(m[4])}</p><button class="btn" data-major="${mi}" style="margin-top:8px">看完整介紹與同類校系</button></div>
 <div><h4>第一關：檢定標準</h4>${rq?`<ul>${rq}</ul>`:'<p>沒有檢定標準。</p>'}
 <h4 style="margin-top:12px">第二關：倍率篩選（招生 ${quota} 名）</h4>${rule.length?`<ul>${rule.map(([x,k])=>`<li>${names(k)}：${x} 倍，約留下 ${Math.ceil(quota*x-1e-9)} 人</li>`).join('')}</ul>`:'<p>沒有列出學測倍率。</p>'}${tie?`<p class="note">同分時的比較順序：${E(tie)}</p>`:''}
-<h4 style="margin-top:12px">第三關：二階甄試</h4><p>學測佔 ${E(pct)}；${E(s2)}</p><p>預計 ${num} 人參加，日期 ${E(date)||'未列'}</p></div>
+<h4 style="margin-top:12px">第三關：二階甄試</h4><p>學測佔 ${E(pct)}；${E(s2)}</p><p>預計 ${num} 人參加，日期 ${E(date)||'未列'}</p><p style="margin-top:6px">準備：<a href="#prep" data-go="${m[1][0]}">備審重點</a>${/面試|面談|口試/.test(s2)?`、<a href="#talk" data-go="${m[1][0]}">面試題</a>`:''}${tests(d).length?`、<a href="#paper" data-goq="${code}">筆試說明</a>`:''}</p></div>
 <div><h4>歷年一階最低通過級分</h4>${yr}${ad?`<h4 style="margin-top:12px">最後錄取到第幾名</h4><ul>${ad}</ul>`:''}</div>
 <p class="note full">校系代碼 ${E(code)}。科系介紹是本站撰寫的一般說明；歷年門檻與遞補名次整理自甄選會公告。正式規則請以甄選會簡章為準。</p></div>`}
 function row(d){const j=jd(d),o=st.open.includes(d[0]),s=st.list.includes(d[0]);
@@ -93,9 +93,34 @@ function list(){$('ln').textContent=st.list.length?`（${st.list.length}）`:'';
   if(c[4])w.push(`有 ${c[4]} 個檢定未過，一階會直接被淘汰。`);if(c[5])w.push(`有 ${c[5]} 個要另外判讀，請打開詳細查看原因。`);
   for(let i=0;i<L.length;i++)for(let k=i+1;k<L.length;k++){const a=span(L[i][10]),b=new Set(span(L[k][10]));if(a.some(x=>b.has(x)))w.push(`二階日期可能重疊：${R.schools[L[i][1]][0]}${L[i][2]}（${L[i][10]}）和 ${R.schools[L[k][1]][0]}${L[k][2]}（${L[k][10]}）。`)}
   $('lst').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px"><h2>我的清單：${L.length} 個校系</h2><button class="btn f" id="copy">複製清單文字</button></div>${st.demo?'<p class="warn" style="margin-bottom:10px">現在是用示範成績判斷，請先到落點分析填自己的級分。</p>':''}${w.length?`<div class="warn"><ul style="margin:0;padding-left:1.2em">${w.slice(0,12).map(x=>`<li>${E(x)}</li>`).join('')}</ul>${w.length>12?`<p>另外還有 ${w.length-12} 則提醒，先刪減清單會更清楚。</p>`:''}</div>`:''}<div style="margin-top:14px">${L.map(row).join('')}</div><p class="note" style="margin-top:14px">清單只記校系，存在這台裝置的瀏覽器裡；成績不會存。用公用電腦時，離開前請把清單移除。</p>`}
-const cur=()=>{const h=location.hash.slice(1);return['score','explore','list','about'].includes(h)?h:'score'};
-function view(){const v=cur();for(const x of['score','explore','list','about'])$('v-'+x).hidden=x!=v;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));draw()}
-function draw(){const v=cur();if(v=='score')results();if(v=='explore')explore();list();window.claude?.hot?.snapshot?.(()=>st)}
+// 備審、面試、筆試分頁
+const ext=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener">${t}</a>`;
+function picks(){document.querySelectorAll('[data-pick]').forEach(e=>e.innerHTML=GROUPS.map(([g])=>`<button data-pg="${g}" aria-pressed="${st.group==g}">${g}</button>`).join(''))}
+const gname=g=>g=='跨領域'?'跨領域（不分系、學士班）':g+'學群',ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function prep(){picks();const g=GUIDE[st.group];$('pg').innerHTML=`<div class="gd"><h3 style="font-size:22px;font-weight:900">${gname(st.group)}</h3><div class="two"><div><h3>大學想看到什麼</h3><p>${g.want}</p><p class="note" style="margin-top:8px">取自個別大學的準備指引，除另外註明外是 115 學年度，只是例子。你的系請看<a href="https://www.cac.edu.tw/apply115/guide.php" target="_blank" rel="noopener">甄選會準備指引專區</a>，116 版公布後改看新版。</p></div><div><h3>${st.group=='建築設計'?'作品集怎麼排':'可以拿出來的材料'}</h3>${ul(g.mats)}${g.matnote.map(x=>`<p>${x}</p>`).join('')}</div></div><p style="margin-top:16px"><a href="#talk">看${gname(st.group)}的面試題</a></p></div>`}
+const qrow=q=>`<div class="q"><b>${E(q[0])}</b><span class="note">${q[1]?`${E(q[1])}，${ext(q[3],E(q[2]))}`:'練習題'}</span></div>`;
+function pool(){const g=GUIDE[st.group].qs.map(q=>[q[0],gname(st.group)+(q[1]?`，${q[1]}`:'，練習題')]);return st.onlyg?g:g.concat(ASK.flatMap(([c,l])=>l.map(q=>[q,'每個系都可能問：'+c])))}
+function nextq(){const p=pool().filter(x=>x[0]!=st.dq?.[0]);st.dq=p[Math.floor(Math.random()*p.length)]}
+function talk(){picks();if(!st.dq)nextq();$('dq').textContent=st.dq[0];$('dqs').textContent=st.dq[1];$('onlyg').checked=!!st.onlyg;const g=GUIDE[st.group];
+  $('tg').innerHTML=`<div class="gd"><h3 style="font-size:22px;font-weight:900">${gname(st.group)}</h3><h3 style="margin-top:14px">面試前先問自己</h3>${ul(g.self)}<h3 style="margin:18px 0 6px">面試題</h3>${g.qs.map(qrow).join('')}${g.tip?`<p class="warn" style="margin-top:12px">${g.tip}</p>`:''}<p style="margin-top:16px"><a href="#prep">看${gname(st.group)}的備審重點</a></p></div>`;
+  $('ask').innerHTML=ASK.map(([c,l])=>`<details><summary>${c}（${l.length} 題）</summary>${ul(l.map(E))}</details>`).join('')}
+// 二階項目中的筆試；不含術科與口試
+const tests=d=>(d[8]||'').split('、').filter(x=>/筆試|測驗/.test(x)&&!/肢體|專長|術科|口試/.test(x));
+const SUB=[['數學',/數學/],['物理',/物理/],['化學',/化學/],['生物',/生物/],['地球科學',/地球科學/],['英文',/英文/],['國文',/語文|國文|寫作筆試/],['閱讀寫作',/論文|心得/],['資訊',/電腦/],['自然綜合',/科學(概|觀)念/],['認識本系',/認識本系|座談|團體面談|團體面試|性向/]];
+let PL=null;
+function papers(){if(PL)return PL;PL=[];for(const d of D){const t=tests(d);if(!t.length)continue;const s=t.join('、'),n=PNOTE[d[0]],sub=new Set((n?.[2]||'').split(' ').filter(Boolean));for(const[k,r]of SUB)if(r.test(s))sub.add(k);if(!sub.size)sub.add('未註明');
+    const dt=(d[10]||'').match(/(\d+)\/(\d+)/);PL.push({d,t,sub:[...sub],w:t.reduce((a,x)=>a+(+(x.match(/(\d+)%/)||[])[1]||0),0),dt:dt?dt[1]*31+ +dt[2]:999})}return PL}
+function paper(){const A=papers(),q=st.pq.trim().toLowerCase().replace(/台/g,'臺').split(/\s+/).filter(Boolean);$('ph2').textContent=`${A.length} 個系組有筆試`;
+  const c={};A.forEach(x=>x.sub.forEach(s=>c[s]=(c[s]||0)+1));$('ps').innerHTML='<option value="">全部科目</option>'+[...SUB.map(s=>s[0]),'其他','未註明'].filter(s=>c[s]).map(s=>`<option value="${s}"${st.ps==s?' selected':''}>${s=='認識本系'?'認識本系、座談附筆試':s}（${c[s]}）</option>`).join('');$('po').value=st.po;$('pm').checked=st.pm;$('pq').value=st.pq;
+  const L=A.filter(x=>(!st.ps||x.sub.includes(st.ps))&&(!st.pm||st.list.includes(x.d[0]))&&q.every(k=>(R.schools[x.d[1]][0]+x.d[2]+x.d[0]+x.t).toLowerCase().includes(k))).sort((a,b)=>(st.po=='w'?b.w-a.w:st.po=='d'?a.dt-b.dt:0)||a.d[0].localeCompare(b.d[0]));
+  $('pc').textContent=L.length?`${L.length} 個，顯示前 ${Math.min(st.pn,L.length)} 個`:st.pm&&!st.list.length?'我的清單還是空的，請先在落點分析或認識科系加入校系。':'沒有符合的系組。如果你要找的系不在這裡，代表 116 簡章整理裡沒有列筆試。';
+  $('pl').innerHTML=L.slice(0,st.pn).map(({d,t,sub})=>{const n=PNOTE[d[0]],s=st.list.includes(d[0]);return`<div class="pp"><div><h3><span>${E(R.schools[d[1]][0])}</span>${E(d[2])}</h3><p class="it">${t.map(E).join('、')}</p><p class="note">甄試日期 ${E(d[10])||'未列'}</p></div><div><p>${n?`<b>115 年的說明</b>　${E(n[0])}`:sub[0]=='未註明'?'簡章整理沒有寫考什麼科目。':'還沒找到官方的範圍說明。'}${PAST.some(p=>p[2]==d[0])?'　<button class="lk" data-to="past">有考古題</button>':''}</p><p class="note" style="margin-top:4px">${n?`來源：${ext(PSRC[n[1]][1],E(PSRC[n[1]][0]))}　`:''}${ext(`https://www.cac.edu.tw/mobile_apply116/coLqrys_appLyk_cK84rTs6/html/116_${d[0]}.htm`,'116 校系分則')}</p><button class="btn star" data-star="${d[0]}" aria-pressed="${s}" style="margin-top:8px">${s?'已加入':'加入清單'}</button></div></div>`}).join('')+(L.length>st.pn?'<p style="padding:16px 0"><button class="btn f" data-pmore>再看 30 個</button></p>':'');
+  $('past').innerHTML=PAST.map(([k,n,,l,t])=>`<div class="pp"><div><h3><span>${k}</span>${E(n)}</h3></div><div><p>${E(t)}</p><p style="margin-top:4px">${l.map(([y,u])=>ext(u,E(y)+' 學年度')).join('　')}</p></div></div>`).join('')}
+
+const TABS=['prep','score','explore','list','about','talk','paper'],LOT=['score','explore','list','about'];
+const cur=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:'score'};
+function view(){const v=cur();for(const x of TABS)$('v-'+x).hidden=x!=v;const l=LOT.includes(v);$('sub').hidden=!l;const on=(q,t)=>document.querySelectorAll(q).forEach(a=>a.hash=='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));on('#main a',l?'score':v);on('#sub a',v);draw()}
+function draw(){const v=cur();if(v=='score')results();if(v=='explore')explore();if(v=='prep')prep();if(v=='talk')talk();if(v=='paper')paper();list();window.claude?.hot?.snapshot?.(()=>st)}
 function toast(t){$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',2500)}
 const save=()=>{try{localStorage.setItem('gsat-list',JSON.stringify(st.list))}catch{}};
 const flip=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1)};
@@ -108,12 +133,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(x.open){flip(st.open,x.open);draw();focusBack(`[data-open="${x.open}"]`)}
   else if(x.star){flip(st.list,x.star);save();draw();focusBack(`[data-star="${x.star}"]`)}
   else if('more'in x){st.n+=30;draw()}
+  else if('pmore'in x){st.pn+=30;draw()}
+  else if(x.pg){st.group=x.pg;st.dq=null;draw();focusBack(`[data-pg="${x.pg}"]`)}
+  else if(x.to)$(x.to).closest('.blk').scrollIntoView({block:'start'})
+  else if(b.id=='next'){nextq();talk()}
   else if(x.group){st.group=x.group;st.mq='';$('mq').value='';draw();$('mj').scrollIntoView({block:'start'})}
   else if(x.full){flip(st.full,+x.full);draw();focusBack(`[data-full="${x.full}"]`)}
   else if(x.major){const m=R.majors[x.major];st.group=m[1][0];st.mq='';$('mq').value='';if(location.hash=='#explore')draw();else location.hash='explore';setTimeout(()=>$('major-'+x.major)?.scrollIntoView({block:'start'}),60)}
   else if(b.id=='copy'){const t=st.list.map((c,i)=>{const d=byCode[c];return`${i+1}. ${R.schools[d[1]][0]} ${d[2]}（${c}）${T[jd(d).t][0]}｜二階 ${d[10]||'未列'}`}).join('\n');navigator.clipboard.writeText(t+'\n（落點僅供參考，以正式簡章為準）').then(()=>toast('已複製'),()=>toast('無法複製，請手動選取文字'))}});
-document.addEventListener('change',e=>{const i=e.target.id;if(i=='base'){st.base=+e.target.value;J=new Map}else if(['g','m','reg','pub','sort'].includes(i)){st[i]=e.target.value;if(i=='g')st.m='';st.n=30;filters();$(i).focus()}else if(i=='spec')st.spec=e.target.checked;else return;draw()});
-let tm;document.addEventListener('input',e=>{const i=e.target.id;if(i!='q'&&i!='mq')return;st[i]=e.target.value;st.n=30;clearTimeout(tm);tm=setTimeout(draw,180)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go],[data-goq]');if(!g)return;if(g.dataset.go){st.group=g.dataset.go;st.dq=null}else{st.pq=g.dataset.goq;st.ps='';st.pm=false}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i=='base'){st.base=+e.target.value;J=new Map}else if(['g','m','reg','pub','sort'].includes(i)){st[i]=e.target.value;if(i=='g')st.m='';st.n=30;filters();$(i).focus()}else if(i=='spec')st.spec=e.target.checked;else if(i=='onlyg'){st.onlyg=e.target.checked;st.dq=null}else if(i=='pm'){st.pm=e.target.checked;st.pn=30}else if(i=='ps'||i=='po'){st[i]=e.target.value;st.pn=30;draw();$(i).focus();return}else return;draw()});
+let tm;document.addEventListener('input',e=>{const i=e.target.id;if(!['q','mq','pq'].includes(i))return;st[i]=e.target.value;st.n=st.pn=30;clearTimeout(tm);tm=setTimeout(draw,180)});
 addEventListener('hashchange',()=>{view();scrollTo(0,0)});
 
 async function start(s){

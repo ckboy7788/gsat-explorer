@@ -98,12 +98,16 @@ const ext=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener">${t}</a>`;
 function picks(){document.querySelectorAll('[data-pick]').forEach(e=>e.innerHTML=GROUPS.map(([g])=>`<button data-pg="${g}" aria-pressed="${st.group==g}">${g}</button>`).join(''))}
 const gname=g=>g=='跨領域'?'跨領域（不分系、學士班）':g+'學群',ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function prep(){picks();const g=GUIDE[st.group];$('pg').innerHTML=`<div class="gd"><h3 style="font-size:22px;font-weight:900">${gname(st.group)}</h3><div class="two"><div><h3>大學想看到什麼</h3><p>${g.want}</p><p class="note" style="margin-top:8px">取自個別大學的準備指引，除另外註明外是 115 學年度，只是例子。你的系請看<a href="https://www.cac.edu.tw/apply115/guide.php" target="_blank" rel="noopener">甄選會準備指引專區</a>，116 版公布後改看新版。</p></div><div><h3>${st.group=='建築設計'?'作品集怎麼排':'可以拿出來的材料'}</h3>${ul(g.mats)}${g.matnote.map(x=>`<p>${x}</p>`).join('')}</div></div><p style="margin-top:16px"><a href="#talk">看${gname(st.group)}的面試題</a></p></div>`}
-const qrow=q=>`<div class="q"><b>${E(q[0])}</b><span class="note">${q[1]?`${E(q[1])}，${ext(q[3],E(q[2]))}`:'練習題'}</span></div>`;
-function pool(){const g=GUIDE[st.group].qs.map(q=>[q[0],gname(st.group)+(q[1]?`，${q[1]}`:'，練習題')]);return st.onlyg?g:g.concat(ASK.flatMap(([c,l])=>l.map(q=>[q,'每個系都可能問：'+c])))}
+// 題目：[問題, 參考回答, 出處學系, 彙整單位, 連結]；沒有出處的是練習題
+const ans=t=>`<details class="ans"><summary>看參考回答</summary><p>${E(t)}</p></details>`;
+const qrow=q=>`<div class="q"><b>${E(q[0])}</b><span class="note">${q[2]?`${E(q[2])}，${ext(q[4],E(q[3]))}`:'練習題'}</span>${ans(q[1])}</div>`;
+const ASKQ=[];{let i=0;for(const[c,l]of ASK)for(const q of l)ASKQ.push([q,'每個系都可能問：'+c,ASKA[i++],c])}
+function pool(){const g=GUIDE[st.group].qs.map(q=>[q[0],gname(st.group)+(q[2]?`，${q[2]}`:'，練習題'),q[1]]);return st.onlyg?g:g.concat(ASKQ)}
 function nextq(){const p=pool().filter(x=>x[0]!=st.dq?.[0]);st.dq=p[Math.floor(Math.random()*p.length)]}
-function talk(){picks();if(!st.dq)nextq();$('dq').textContent=st.dq[0];$('dqs').textContent=st.dq[1];$('onlyg').checked=!!st.onlyg;const g=GUIDE[st.group];
+function dcard(){if(!st.dq?.[2])nextq();$('dq').textContent=st.dq[0];$('dqs').textContent=st.dq[1];$('dqa').innerHTML=ans(st.dq[2]);$('onlyg').checked=!!st.onlyg}
+function talk(){picks();dcard();const g=GUIDE[st.group];
   $('tg').innerHTML=`<div class="gd"><h3 style="font-size:22px;font-weight:900">${gname(st.group)}</h3><h3 style="margin-top:14px">面試前先問自己</h3>${ul(g.self)}<h3 style="margin:18px 0 6px">面試題</h3>${g.qs.map(qrow).join('')}${g.tip?`<p class="warn" style="margin-top:12px">${g.tip}</p>`:''}<p style="margin-top:16px"><a href="#prep">看${gname(st.group)}的備審重點</a></p></div>`;
-  $('ask').innerHTML=ASK.map(([c,l])=>`<details><summary>${c}（${l.length} 題）</summary>${ul(l.map(E))}</details>`).join('')}
+  $('ask').innerHTML=ASK.map(([c,l])=>`<details><summary>${c}（${l.length} 題）</summary>${ASKQ.filter(q=>q[3]==c).map(q=>`<div class="q"><b>${E(q[0])}</b>${ans(q[2])}</div>`).join('')}</details>`).join('')}
 // 二階項目中的筆試；不含術科與口試
 const tests=d=>(d[8]||'').split('、').filter(x=>/筆試|測驗/.test(x)&&!/肢體|專長|術科|口試/.test(x));
 const SUB=[['數學',/數學/],['物理',/物理/],['化學',/化學/],['生物',/生物/],['地球科學',/地球科學/],['英文',/英文/],['國文',/語文|國文|寫作筆試/],['閱讀寫作',/論文|心得/],['資訊',/電腦/],['自然綜合',/科學(概|觀)念/],['認識本系',/認識本系|座談|團體面談|團體面試|性向/]];
@@ -136,7 +140,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if('pmore'in x){st.pn+=30;draw()}
   else if(x.pg){st.group=x.pg;st.dq=null;draw();focusBack(`[data-pg="${x.pg}"]`)}
   else if(x.to)$(x.to).closest('.blk').scrollIntoView({block:'start'})
-  else if(b.id=='next'){nextq();talk()}
+  else if(b.id=='next'){nextq();dcard()}
   else if(x.group){st.group=x.group;st.mq='';$('mq').value='';draw();$('mj').scrollIntoView({block:'start'})}
   else if(x.full){flip(st.full,+x.full);draw();focusBack(`[data-full="${x.full}"]`)}
   else if(x.major){const m=R.majors[x.major];st.group=m[1][0];st.mq='';$('mq').value='';if(location.hash=='#explore')draw();else location.hash='explore';setTimeout(()=>$('major-'+x.major)?.scrollIntoView({block:'start'}),60)}

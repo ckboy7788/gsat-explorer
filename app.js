@@ -3,14 +3,17 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const S=['國','英','數A','數B','社','自'],FULL={國:'國文',英:'英文',數A:'數A',數B:'數B',社:'社會',自:'自然'};
 const YEARS=[115,114,113,112],ORD='底後均前頂';
 const T=[['較穩','t0'],['有機會','t1'],['挑戰','t2'],['差距較大','t3'],['檢定未過','t4'],['需另外判讀','t5']];
-let D=[],R,byCode={},st={sc:{國:12,英:11,數A:9,數B:0,社:12,自:9,ear:''},demo:true,base:115,tier:-1,g:'',m:'',reg:'',pub:'',q:'',spec:true,sort:'hard',n:30,open:[],group:'資訊',mq:'',full:[],list:[],pq:'',ps:'',po:'w',pm:false,pn:30,onlyg:false,dq:null};
+let D=[],R,byCode={},st={sc:{國:12,英:11,數A:9,數B:0,社:12,自:9,ear:''},demo:true,base:115,adj:'part',tier:-1,g:'',m:'',reg:'',pub:'',q:'',spec:true,sort:'hard',n:30,open:[],group:'資訊',mq:'',full:[],list:[],pq:'',ps:'',po:'w',pm:false,pn:30,onlyg:false,dq:null};
 const parts=k=>k.match(/數A|數B|國|英|社|自/g),sum=k=>parts(k).reduce((a,x)=>a+st.sc[x],0),names=k=>parts(k).map(x=>FULL[x]).join('＋');
 const hx=t=>`style="--c:var(--${T[t][1]})"`;
 
-// 把 y 年的門檻換算成基準年中排名最接近的級分；同樣接近時取較高的級分
-const eqc={};
-function conv(k,v,y){const b=st.base;if(y==b)return v;const id=k+v+y+b;if(id in eqc)return eqc[id];
-  const p=R.cum[y][k][v],B=R.cum[b][k];let best=0,g=1e9;B.forEach((c,i)=>{const d=Math.abs(c-p);if(d<=g+1e-9){g=d;best=i}});return eqc[id]=best}
+// 累積人數：從最高級分往下，累計到 v 級分的人數
+const cnt=(y,k,v)=>R.cnt[y][k][v],pep=n=>(n>=1000?Math.round(n/100)*100:n>=100?Math.round(n/10)*10:Math.round(n)).toLocaleString();
+// 名額調整的強度。part：門檻在前六成時，人數只跟著變動約三分之一；用 113 到 115 年實際門檻驗證，誤差比依比例全調小
+const ADJ={part:s=>s<.6?1/3:0,full:()=>1,none:()=>0};
+// 把 y 年第 j 關的門檻換成累積人數，依 116 名額×倍率調整，再對回基準年的級分；同樣接近時取較高的級分
+function conv(d,i,j){const y=YEARS[i],b=st.base,[k,v]=d[12][i][1][j],n=cnt(y,k,v),q=d[16][i],r=q?d[3]*(d[6].find(x=>x[1]==k)?.[0]??q[1][j])/(q[0]*q[1][j]):1,N=n*r**ADJ[st.adj](n/cnt(y,k,0));
+  if(!v||y==b&&N==n)return{t:v,n,N,r};let t=0,g=1e9;R.cnt[b][k].forEach((c,x)=>{const e=Math.abs(c-N);if(e<=g+1e-9){g=e;t=x}});return{t,n,N,r}}
 
 function judge(d){
   const [,,,,req,ear,rule,,,,,,hist,,fl]=d,why=[],std=R.std[st.base];
@@ -18,7 +21,7 @@ function judge(d){
   if(ear){const o='FCBA',x=st.sc.ear;if(!x||o.indexOf(x)<o.indexOf(ear))why.push(`英聽要 ${ear} 級${x?`，你是 ${x} 級`:'，你還沒填'}`)}
   const miss=[...new Set(rule.flatMap(r=>parts(r[1])))].filter(s=>!st.sc[s]);
   if(miss.length)why.push(`篩選要看${miss.map(s=>FULL[s]).join('、')}，你沒有這科成績`);
-  const ys=[];hist.forEach((h,i)=>{if(!h||h[0]!=1)return;const y=YEARS[i],steps=h[1].map(([k,v])=>{const t=conv(k,v,y);return{k,v,t,diff:sum(k)-t,tol:parts(k).length<3?1:2}});
+  const ys=[];hist.forEach((h,i)=>{if(!h||h[0]!=1)return;const y=YEARS[i],steps=h[1].map(([k,v],j)=>{const c=conv(d,i,j);return{k,v,...c,diff:sum(k)-c.t,tol:parts(k).length<3?1:2}});
     ys.push({y,steps,pass:steps.every(s=>s.diff>=0),clear:steps.every(s=>s.diff>=1),near:steps.every(s=>s.diff>=-s.tol)})});
   let t,msg;
   if(why.length){t=4;msg=why[0]}
@@ -28,21 +31,21 @@ function judge(d){
     const n=ys.length,p=ys.filter(y=>y.pass).length,L=ys[0],w=L.steps.reduce((a,b)=>b.diff/b.tol<a.diff/a.tol?b:a);
     if(n>1&&ys.every(y=>y.clear)&&!fl.includes('m')&&L.y==115)t=0;
     else if(L.pass&&p*2>=n)t=1;else if(p||ys.some(y=>y.near))t=2;else t=3;
-    msg=`${n} 個可比年份通過 ${p} 個；最關鍵是${names(w.k)}，${w.diff>0?`比 ${L.y} 年門檻高 ${w.diff}`:w.diff?`比 ${L.y} 年門檻低 ${-w.diff}`:`剛好等於 ${L.y} 年門檻`}`}
+    msg=`${n} 個可比年份通過 ${p} 個；最關鍵是${names(w.k)}，${w.diff>0?`比換算門檻高 ${w.diff} 級分`:w.diff?`比換算門檻低 ${-w.diff} 級分`:'剛好等於換算門檻'}（累積約 ${pep(w.N)} 人，你約 ${pep(cnt(st.base,w.k,sum(w.k)))} 人）`}
   return{t,msg,why,ys}}
 let J=new Map;
 const jd=d=>{let j=J.get(d[0]);if(!j)J.set(d[0],j=judge(d));return j};
-// 門檻高低：取最近一年各關中最前面的全國百分比
-function hard(d){if(d.h!==undefined)return d.h;let r=999;for(let i=0;i<4;i++){const h=d[12][i];if(h&&h[0]<2){r=Math.min(...h[1].map(([k,v])=>R.cum[YEARS[i]][k][v]));break}}return d.h=r}
+// 門檻高低：取最近一年各關中累積人數最少的一關
+function hard(d){if(d.h!==undefined)return d.h;let r=1e9;for(let i=0;i<4;i++){const h=d[12][i];if(h&&h[0]<2){r=Math.min(...h[1].map(([k,v])=>cnt(YEARS[i],k,v)));break}}return d.h=r}
 
-const FL={A:'APCS 組：除了學測，還要看大學程式設計先修檢測（APCS）成績，請查簡章。',N:'沒有列出學測倍率篩選，可能用術科、資格或其他方式選才，請查簡章。',H:'預計甄試人數和學測倍率算出來的人數對不上，可能還有術科、APCS 或其他篩選，請查簡章。',Y:'青年儲蓄帳戶組：有特定申請資格，一般應屆生通常不適用。',U:'這類招生組常限定申請資格，例如經濟或文化不利的學生，請先確認簡章。',P:'公費生：通常有服務義務或身分限制，請先看清楚規定。',S:'這一組名稱特殊，可能有申請資格或另外的條件，請先看簡章。',m:'116 的倍率和 115 不同，門檻可能跟著變動。',q:'116 的招生名額和 115 差了兩成以上，門檻可能跟著變動。',u:'這一組的 116 規則還沒有和另一個來源比對，請先查甄選會簡章。'};
+const FL={A:'APCS 組：除了學測，還要看大學程式設計先修檢測（APCS）成績，請查簡章。',N:'沒有列出學測倍率篩選，可能用術科、資格或其他方式選才，請查簡章。',H:'預計甄試人數和學測倍率算出來的人數對不上，可能還有術科、APCS 或其他篩選，請查簡章。',Y:'青年儲蓄帳戶組：有特定申請資格，一般應屆生通常不適用。',U:'這類招生組常限定申請資格，例如經濟或文化不利的學生，請先確認簡章。',P:'公費生：通常有服務義務或身分限制，請先看清楚規定。',S:'這一組名稱特殊，可能有申請資格或另外的條件，請先看簡章。',m:'116 的倍率和 115 不同，門檻可能跟著變動，所以不列入較穩。',q:'116 的招生名額和 115 差了兩成以上，門檻可能跟著變動。',u:'這一組的 116 規則還沒有和另一個來源比對，請先查甄選會簡章。'};
 function detail(d){
   const j=jd(d),[code,,,quota,req,ear,rule,pct,s2,num,date,tie,hist,adm,fl,mi]=d,m=R.majors[mi],std=R.std[st.base];
   const rq=S.map((s,i)=>req[i]=='-'?'':`<li>${FULL[s]}${req[i]}標（${st.base} 年為 ${std[s][req[i]]} 級分）${st.sc[s]>=std[s][req[i]]?'<span class="ok">達到</span>':'<span class="no">未達</span>'}</li>`).join('')+(ear?`<li>英聽 ${E(ear)} 級以上</li>`:'');
   const yr=YEARS.map((y,i)=>{const h=hist[i];if(!h)return`<div class="yr"><b>${y} 年</b>　沒有對應的門檻資料</div>`;
     if(h[0]==2)return`<div class="yr"><b>${y} 年</b>　${E(h[1])}<br><span class="note">數字無法辨識，不採用</span></div>`;
     if(!h[0])return`<div class="yr"><b>${y} 年</b>　${h[1].map(([k,v])=>names(k)+' '+v).join('、')}<br><span class="note">篩選科目或順序和 116 不同，只供參考，不列入判斷</span></div>`;
-    return`<div class="yr"><b>${y} 年</b>${h[1].map(([k,v])=>{const t=conv(k,v,y),x=sum(k)-t;return`<div>${names(k)} ${v}（全國前 ${R.cum[y][k][v]}%）${y!=st.base?`，換算 ${st.base} 年約 ${t}`:''}　你 ${sum(k)} <span class="${x<0?'no':'ok'}">${x<0?'差 '+-x:x?'高 '+x:'剛好'}</span></div>`}).join('')}</div>`}).join('');
+    const q=d[16][i];return`<div class="yr"><b>${y} 年</b>${q?`<span class="note">　招生 ${q[0]} 名，116 年 ${quota} 名</span>`:'<span class="note">　沒有當年名額，人數不調整</span>'}${h[1].map(([k,v],j)=>{const c=conv(d,i,j),x=sum(k)-c.t,me=cnt(st.base,k,sum(k)),was=q?.[1][j],now=rule.find(e=>e[1]==k)?.[0];return`<div style="margin-top:4px">${names(k)} ${v} 級分，累積 ${c.n.toLocaleString()} 人${was&&now&&was!=now?`（倍率 ${was} 改 ${now}）`:''}${Math.abs(c.N-c.n)>=1?`，依名額倍率調整為約 ${pep(c.N)} 人`:''}<br>${y==st.base?'相當於約':`換成 ${st.base} 年約`} ${c.t} 級分；你 ${sum(k)} 級分，累積 ${me.toLocaleString()} 人 <span class="${x<0?'no':'ok'}">${x<0?'差 '+-x+' 級分':x?'高 '+x+' 級分':'剛好'}</span></div>`}).join('')}</div>`}).join('');
   const ad=YEARS.map((y,i)=>{const a=adm[i];return a?`<li>${y} 年：${a[0]=='正取'?'只錄取到正取':a[0]=='無'?'無人錄取':'遞補到'+E(a[0])}${a[1]?`，約等於二階第 ${a[1]} 名`:''}</li>`:''}).join('');
   return`<div class="dx">${[...fl].map(f=>`<p class="warn full">${FL[f]}</p>`).join('')}
 <div class="full intro"><h4>這個系在學什麼：${E(m[0])}</h4><p>${E(m[2])}</p><p class="note">${E(m[4])}</p><button class="btn" data-major="${mi}" style="margin-top:8px">看完整介紹與同類校系</button></div>

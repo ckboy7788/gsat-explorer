@@ -119,8 +119,8 @@ summary{cursor:pointer;font-weight:700;color:var(--rose);min-height:44px;display
 <p class="note" id="demo" style="margin-top:8px">目前是示範成績，請點選圓圈改成自己的級分。</p>
 <p class="note">成績只在你的瀏覽器裡計算，不會儲存，也不會傳給任何人。</p></div>
 <div><h2 id="sumh">落點結果</h2><p class="note">點一類就只看那一類，再點一次取消。</p><div class="tiers" id="tiers"></div>
-<label class="f" style="margin-top:12px">用哪一年的五標和難度來看我的級分<select id="base"><option value="115">115 年（最新，預設）</option><option value="114">114 年</option><option value="113">113 年</option><option value="112">112 年</option></select></label>
-<p class="note" style="margin-top:6px">116 五標要等成績公布才有，現在的結果是暫估。如果你填的是某年考古題的分數，就選那一年。</p></div></div>
+<label class="f" style="margin-top:12px">用哪一年的累積人數和五標來對照我的級分<select id="base"><option value="115">115 年（116 公布前先用這年代替）</option><option value="114">114 年</option><option value="113">113 年</option><option value="112">112 年</option></select></label><p class="note" style="margin-top:6px">116 學測的累積人數要等 2027/2/25 成績公布。在那之前先用 115 年代替，結果只是暫估。如果你填的是某年考古題的分數，就選那一年。</p>
+</div></div>
 <div id="fil1"></div><p id="cnt" aria-live="polite"></p><div id="res"></div></section>
 <section id="v-explore" hidden><h2>還不知道想念什麼？從有興趣的事開始</h2><p>選一個學群，看看裡面有哪些科系、會學到什麼。同一個學類可能出現在好幾個學群。</p>
 <label class="f" style="margin-top:14px;max-width:520px">用關鍵字找科系<input type="search" id="mq" placeholder="例如：心理、動物、程式設計、設計"></label>
@@ -131,7 +131,8 @@ summary{cursor:pointer;font-weight:700;color:var(--rose);min-height:44px;display
 <section id="v-about" hidden><h2>一階不是比總級分</h2><div class="how">
 <div><h3>第一步：檢定標準</h3><p>校系可以要求某幾科達到頂、前、均、後、底標。只要有一科沒達到，就直接淘汰，其他科再高也沒用。</p></div>
 <div><h3>第二步：倍率篩選，由大到小</h3><p>例如「國6、英3」、招生 20 人：先用國文留下 120 人，再從這 120 人裡用英文留下 60 人。每一關都要過，倍率最小的那一關通常最競爭。</p><p>倍率相同的科目會把級分加起來一起比。</p></div>
-<div><h3>為什麼要換算級分</h3><p>每年題目難度不同，同樣 10 級分在不同年代表的排名不一樣。本站用大考中心的累計人數百分比，把各年門檻換算成同一年的級分再比較。</p></div>
+<div><h3>為什麼看累積人數</h3><p>校系是依名額和倍率取人，不是依百分比。每年題目難度和考生人數不同，同樣 30 級分，排在你前面的人數也不同。</p><p>本站先把歷年門檻換成當年的「累積人數」（從最高級分往下累計到這個級分的人數），再對到今年累積人數最接近的級分，和你的成績比較。</p></div>
+<div><h3>名額變了怎麼辦</h3><p>116 年的名額或倍率和過去不同時，門檻的累積人數也跟著調整。但名額多一倍，門檻人數不會真的多一倍，因為報名的人也會變。</p><p>用 113 到 115 年的實際門檻回頭驗證，只調整一部分（約三分之一）比依比例全部調整準，所以這樣算。門檻落在後四成的校系不調整。</p></div>
 <div><h3>什麼時候不比較</h3><p>篩選科目、組合或順序和 116 不同的年份，不拿來判斷，只列出來參考。</p></div>
 <div><h3>分類的意思</h3><ul>
 <li><b style="color:var(--t0)">較穩</b>：至少兩個可比較的年份，每一關都高出換算門檻 1 級分以上，而且規則沒有標示變動。</li>
@@ -140,7 +141,7 @@ summary{cursor:pointer;font-weight:700;color:var(--rose);min-height:44px;display
 <li><b style="color:var(--t3)">差距較大</b>：可比較的年份都沒通過，而且差得較多。</li>
 <li><b style="color:var(--t4)">檢定未過</b>：有科目沒達到檢定標準，或缺少要採計的科目。</li>
 <li><b style="color:var(--t5)">需另外判讀</b>：沒有可比較的年份，或另外看術科、APCS 等成績。</li></ul></div>
-<div><h3>一定要記得</h3><ul><li>落點是參考，不是錄取保證。今年的門檻會隨報名人數、名額與倍率改變。</li><li>通過一階只是開始，還有二階的審查資料、面試或筆試。</li><li>最多可申請 6 個校系，有些大學另外限制同校可報的系數。</li><li>招生規則以甄選會公告的正式簡章為準。</li></ul></div></div>
+<div><h3>一定要記得</h3><ul><li>落點是參考，不是錄取保證。用前一年門檻推算下一年，約五分之一的關卡會差 2 級分以上。</li><li>通過一階只是開始，還有二階的審查資料、面試或筆試。</li><li>最多可申請 6 個校系，有些大學另外限制同校可報的系數。</li><li>招生規則以甄選會公告的正式簡章為準。</li></ul></div></div>
 <h2 style="margin-top:36px">116 申請入學重要日期</h2><div class="dates" id="dates"></div><p class="note">日期已在 2026/12/24 和甄選會的<a href="https://www.cac.edu.tw/apply116/schedule.php">重要日程表</a>、<a href="https://www.ceec.edu.tw/">大考中心</a> 116 簡章核對。報名前請再看一次，如有更動以官方公告為準。</p>
 <h2 style="margin-top:36px">資料從哪裡來</h2><div style="max-width:46em"><ul style="padding-left:1.2em"><li><b>116 校系規則</b>：整理自<a href="https://www.cac.edu.tw/apply116/">甄選會 116 學年度申請入學招生簡章</a>，檢定、倍率與名額另外做過比對。有 173 個系組還沒有另外比對，詳細資料裡會標示。</li><li><b>歷年一階門檻與遞補名次</b>：整理自甄選會公告的 112 到 115 年「各校系篩選標準一覽表」與「分發標準」。門檻表是圖片，由程式辨識後核對。</li><li><b>五標與級分累計</b>：<a href="https://www.ceec.edu.tw/">大考中心</a>公告的 112 到 115 年統計資料。</li><li><b>科系介紹與分類</b>：本站撰寫。</li></ul>
 <p style="margin-top:8px">有些系改過名稱或重新分組，歷年資料是依相近名稱和相同數字對應，選填前請再確認。</p>

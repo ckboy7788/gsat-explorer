@@ -55,7 +55,7 @@ function detail(d){
 <div><h4>歷年一階最低通過級分</h4>${yr}${ad?`<h4 style="margin-top:12px">最後錄取到第幾名</h4><ul>${ad}</ul>`:''}</div>
 <p class="note full">校系代碼 ${E(code)}。科系介紹是本站撰寫的一般說明；歷年門檻與遞補名次整理自甄選會公告。正式規則請以甄選會簡章為準。</p></div>`}
 function row(d){const j=jd(d),o=st.open.includes(d[0]),s=st.list.includes(d[0]);
-  return`<div class="d" data-c="${d[0]}"><div class="dh"><span class="tag" ${hx(j.t)}>${T[j.t][0]}</span><button class="nm" data-open="${d[0]}" aria-expanded="${o}"><span>${E(R.schools[d[1]][0])}</span><b>${E(d[2])}</b><span>${E(j.msg)}　${o?'收合':'看詳細'}</span></button><button class="btn star" data-star="${d[0]}" aria-pressed="${s}">${s?'已加入':'加入清單'}</button></div>${o?detail(d):''}</div>`}
+  return`<div class="d${o?' open':''}" data-c="${d[0]}"><div class="dh"><span class="tag" ${hx(j.t)}>${T[j.t][0]}</span><button class="nm" data-open="${d[0]}" aria-expanded="${o}"><span>${E(R.schools[d[1]][0])}</span><b>${E(d[2])}</b><span>${E(j.msg)}　${o?'收合':'看詳細'}</span></button><button class="btn star" data-star="${d[0]}" aria-pressed="${s}">${s?'已加入':'加入清單'}</button></div>${o?detail(d):''}</div>`}
 
 function filt(){const q=st.q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(x=>x.replace(/台/g,'臺'));
   return D.filter(d=>{const m=R.majors[d[15]],s=R.schools[d[1]];
